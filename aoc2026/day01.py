@@ -9,25 +9,22 @@ def load_data(input_file: str):
 
 
 # Part One
+def top(values, n, reverse=False):
+    counts = defaultdict(int)
+    for val in values:
+        counts[val] += 1
+    return sorted(counts.keys(), key=lambda val: counts[val], reverse=not reverse)[:n]
+
+
 def part_1(input_file, n=3):
     ids = load_data(input_file)
-    counts = defaultdict(int)
-    for id in ids:
-        counts[id] += 1
-    sorted_ids = sorted(counts.keys(), key=lambda x: counts[x], reverse=True)
-    top_3 = sorted_ids[:3]
-    return prod(top_3)
+    return prod(top(ids, n))
 
 
 # Part Two
 def part_2(input_file, n=3):
     ids = load_data(input_file)
-    counts = defaultdict(int)
-    for id in ids:
-        counts[id] += 1
-    sorted_ids = sorted(counts.keys(), key=lambda x: counts[x])
-    top_3 = sorted_ids[:3]
-    return prod(top_3)
+    return prod(top(ids, n, reverse=True))
 
 
 if __name__ == "__main__":
