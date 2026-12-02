@@ -54,20 +54,24 @@ def download_puzzle_input():
         exit(1)
 
 
-def run(fn: Callable, input_file: str, *args, expected: int | str | None = None, **kwargs):
+def run(fn: Callable, input_file: str | None = None, *args, expected: int | str | None = None, **kwargs):
     def arg(v):
         return f"{ARG}{dumps(v)}{RST}"
 
-    input_path = BASE_DIR / input_file
+    if input_file:
+        input_path = BASE_DIR / input_file
+        str_args = [arg(input_path.name)]
+    else:
+        input_path = None
+        str_args = []
 
     fn_str = fn.__name__
-    str_args = [arg(input_path.name)]
     str_args += [arg(v) for v in args]
     str_args += [f"{CMD}{k}={arg(v)}" for k, v in kwargs.items()]
     args_str = f"{CMD}, {RST}".join(str_args)
     print(f"{CMD}{fn_str}{CMD}({args_str}{CMD}){RST}", end="")
 
-    if not input_path.exists():
+    if input_path is not None and not input_path.exists():
         print(f"{CMD} -> {ERR}Not found: {input_path.relative_to(BASE_DIR)}{RST}")
         exit(1)
 
