@@ -13,12 +13,14 @@ def load_data(input_file: str):
 def part_1(input_file):
     corners = load_data(input_file)
     n = 0
-    for lt in corners:
-        for rt in [(x, y) for x, y in corners if y == lt[1] and x > lt[0]]:
-            d = rt[0] - lt[0]
-            for lb in [(x, y) for x, y in corners if x == lt[0] and y > lt[1] and y - lt[1] == d]:
-                for _ in [(x, y) for x, y in corners if y == lb[1] and x == rt[0] and x - lb[0] == d]:
-                    n += 1
+    lookup = set(corners)
+    for x0, y0 in corners:
+        for x1, y1 in [(x, y) for x, y in corners if y == y0 and x > x0]:
+            d = x1 - x0
+            x2, y2 = x1, y1 + d
+            x3, y3 = x0, y0 + d
+            if (x2, y2) in lookup and (x3, y3) in lookup:
+                n += 1
     return n
 
 
@@ -28,19 +30,13 @@ def part_2(input_file):
 
     n = 0
     lookup = {(x, y): i for i, (x, y) in enumerate(corners)}
-    for i0, (x0, y0) in enumerate(corners):
-        for i1, (x1, y1) in enumerate(corners[i0 + 1 :], start=i0 + 1):
-            dx = x1 - x0
-            dy = y1 - y0
-            x2 = x0 + dx + dy
-            y2 = y0 + dy - dx
-            if i2 := lookup.get((x2, y2), 0) <= i1:
-                continue
-            x3 = x0 + dy
-            y3 = y0 - dx
-            if lookup.get((x3, y3), 0) <= i2:
-                continue
-            n += 1
+    for i, (x0, y0) in enumerate(corners):
+        for x1, y1 in corners[i + 1 :]:
+            dx, dy = x1 - x0, y1 - y0
+            x2, y2 = x0 + dx + dy, y0 + dy - dx
+            x3, y3 = x0 + dy, y0 - dx
+            if lookup.get((x2, y2), 0) > i and lookup.get((x3, y3), 0) > i:
+                n += 1
     return n
 
 
