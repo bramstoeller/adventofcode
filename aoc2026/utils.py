@@ -54,36 +54,46 @@ def download_puzzle_input():
         exit(1)
 
 
-def run(fn: Callable, input_file: str | None = None, *args, expected: int | str | None = None, **kwargs):
+def run(fn: Callable, input_file: str, *args, expected: int | str | list | None = None, **kwargs):
     def arg(v):
         return f"{ARG}{dumps(v)}{RST}"
 
-    if input_file:
-        input_path = BASE_DIR / input_file
-        str_args = [arg(input_path.name)]
-    else:
-        input_path = None
-        str_args = []
+    input_path = BASE_DIR / input_file
 
     fn_str = fn.__name__
+    str_args = [arg(input_path.name)]
     str_args += [arg(v) for v in args]
     str_args += [f"{CMD}{k}={arg(v)}" for k, v in kwargs.items()]
     args_str = f"{CMD}, {RST}".join(str_args)
     print(f"{CMD}{fn_str}{CMD}({args_str}{CMD}){RST}", end="")
 
-    if input_path is not None and not input_path.exists():
+    if not input_path.exists():
         print(f"{CMD} -> {ERR}Not found: {input_path.relative_to(BASE_DIR)}{RST}")
         exit(1)
 
-    answer = fn(str(input_path), *args, **kwargs)
-    print(f"{CMD} -> {RST}", end="")
+    # A list of expected values means: the input file holds multiple examples, separated by blank lines
+    data = input_path.read_text().strip()
+    examples = data.split("\n\n") if isinstance(expected, list) else [data]
+    expected = expected if isinstance(expected, list) else [expected]
 
-    if expected is None:
-        print(f"{ANS}{answer}{RST}")
-    elif answer == expected:
-        print(f"{OK}{answer}{RST}")
-    else:
-        print(f"{ERR}{answer}{RST} != {OK}{expected}{RST}")
+    if len(examples) != len(expected):
+        print(f"{CMD} -> {ERR}{len(examples)} examples != {len(expected)} expected values{RST}")
         exit(1)
 
+    failed = False
+    for i, (example, exp) in enumerate(zip(examples, expected)):
+        answer = fn(example, *args, **kwargs)
+        print(f"{CMD}{', ' if i else ' -> '}{RST}", end="")
+
+        if exp is None:
+            print(f"{ANS}{answer}{RST}", end="")
+        elif answer == exp:
+            print(f"{OK}{answer}{RST}", end="")
+        else:
+            print(f"{ERR}{answer}{RST} != {OK}{exp}{RST}", end="")
+            failed = True
+
+    print()
+    if failed:
+        exit(1)
     return answer

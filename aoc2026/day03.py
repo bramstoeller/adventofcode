@@ -2,20 +2,22 @@
 # https://adventofcode.com/2026/day/3
 
 
-def load_data(input_file: str):
-    lines = open(input_file).read().strip().split("\n")
+def parse(data: str):
+    lines = data.split("\n")
     w, h = len(lines[0]), len(lines)
-    corners = [(x, y) for x in range(w) for y in range(h) if lines[y][x] == "#"]
+    corners = [(x, y) for y in range(h) for x in range(w) if lines[y][x] == "#"]
     return corners
 
 
 # Part One
-def part_1(input_file):
-    corners = load_data(input_file)
+def part_1(data: str):
+    corners = parse(data)
     n = 0
     lookup = set(corners)
-    for x0, y0 in corners:
-        for x1, y1 in [(x, y) for x, y in corners if y == y0 and x > x0]:
+    for i, (x0, y0) in enumerate(corners):
+        for x1, y1 in corners[i + 1 :]:
+            if y1 > y0:
+                continue
             d = x1 - x0
             x2, y2 = x1, y1 + d
             x3, y3 = x0, y0 + d
@@ -25,13 +27,15 @@ def part_1(input_file):
 
 
 # Part Two
-def part_2(input_file):
-    corners = load_data(input_file)
+def part_2(data: str):
+    corners = parse(data)
 
     n = 0
     lookup = {(x, y): i for i, (x, y) in enumerate(corners)}
     for i, (x0, y0) in enumerate(corners):
         for x1, y1 in corners[i + 1 :]:
+            if y1 <= y0:
+                continue
             dx, dy = x1 - x0, y1 - y0
             x2, y2 = x0 + dx + dy, y0 + dy - dx
             x3, y3 = x0 + dy, y0 - dx
@@ -44,7 +48,7 @@ if __name__ == "__main__":
     from utils import download_puzzle_input, run
 
     download_puzzle_input()
-    run(part_1, "data/day03-example.txt", expected=2)
+    run(part_1, "data/day03-example1.txt", expected=[1, 1, 1, 1, 2, 2, 2, 2, 5, 30])
     run(part_1, "data/day03-data.txt", expected=329)
-    run(part_2, "data/day03-example2.txt", expected=5)
+    run(part_2, "data/day03-example2.txt", expected=[1, 1, 1, 1, 6, 6, 5, 196])
     run(part_2, "data/day03-data.txt", expected=1622)

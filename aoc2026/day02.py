@@ -7,10 +7,6 @@ START = "r"
 N = len(PATTERN)
 
 
-def load_data(input_file: str):
-    return open(input_file).read().strip("\n")
-
-
 # Part One
 def dist(c1, c2):
     x1 = PATTERN.index(c1)
@@ -18,8 +14,8 @@ def dist(c1, c2):
     return (x2 - x1) if (x2 > x1) else (x2 - x1) + N
 
 
-def part_1(input_file, program=None):
-    program = START + (program if program else load_data(input_file))
+def part_1(data: str):
+    program = START + data
     return sum(map(dist, program[:-1], program[1:]))
 
 
@@ -31,8 +27,8 @@ def count_values(values):
     return counts
 
 
-def part_2(input_file, program=None):
-    program = START + (program if program else load_data(input_file))
+def part_2(data: str):
+    program = START + data
     counts = count_values(program)
     colors = set(counts.keys())
     current = START
@@ -51,13 +47,7 @@ if __name__ == "__main__":
     from utils import download_puzzle_input, run
 
     download_puzzle_input()
-    run(part_1, program="obbvb", expected=16)
-    run(part_1, program="roygbv", expected=11)
-    run(part_1, program="vbgyor", expected=30)
-    run(part_1, program="vvvvvv", expected=35)
+    run(part_1, "data/day02-example1.txt", expected=[16, 11, 30, 35])
     run(part_1, "data/day02-data.txt")
-    run(part_2, program="rybryb", expected=32)
-    run(part_2, program="vrvbvg", expected=33)
-    run(part_2, program="groovyyoyo", expected=55)
-    run(part_2, program="roygbvroygbvroygbv", expected=103)
+    run(part_2, "data/day02-example2.txt", expected=[32, 33, 55, 103])
     run(part_2, "data/day02-data.txt")

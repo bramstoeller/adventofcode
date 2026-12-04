@@ -2,19 +2,19 @@
 # https://adventofcode.com/2026/day/0
 
 
-def load_data(input_file: str):
-    return open(input_file).read().strip().split("\n")
+def parse(data: str):
+    return data.split("\n")
 
 
 # Part One
-def part_1(input_file):
-    _data = load_data(input_file)
+def part_1(data: str):
+    _lines = parse(data)
     return 0
 
 
 # Part Two
-def part_2(input_file):
-    _data = load_data(input_file)
+def part_2(data: str):
+    _lines = parse(data)
     return 0
 
 

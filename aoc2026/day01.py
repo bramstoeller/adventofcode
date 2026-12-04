@@ -4,8 +4,8 @@ from collections import defaultdict
 from math import prod
 
 
-def load_data(input_file: str):
-    return map(int, open(input_file).read().strip().split("\n"))
+def parse(data: str):
+    return map(int, data.split("\n"))
 
 
 # Part One
@@ -16,14 +16,14 @@ def top(values, n, reverse=False):
     return sorted(counts.keys(), key=lambda val: counts[val], reverse=not reverse)[:n]
 
 
-def part_1(input_file, n=3):
-    ids = load_data(input_file)
+def part_1(data: str, n=3):
+    ids = parse(data)
     return prod(top(ids, n))
 
 
 # Part Two
-def part_2(input_file, n=3):
-    ids = load_data(input_file)
+def part_2(data: str, n=3):
+    ids = parse(data)
     return prod(top(ids, n, reverse=True))
 
 
