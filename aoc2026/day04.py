@@ -7,35 +7,23 @@ def load_data(input_file: str):
 
 
 # Part One
-def fill_instruction(barcode, pattern):
-    n = len(pattern)
-    p = list(pattern)
-    for i in range(len(barcode)):
-        if barcode[i] == "?":
-            continue
-        if p[i % n] == "?":
-            p[i % n] = barcode[i]
-        elif p[i % n] != barcode[i]:
-            return None
-    return "".join(p)
-
-
-def find_shortest_instruction(barcode):
-    for n in range(1, len(barcode)):
-        if match := fill_instruction(barcode, barcode[:n]):
-            return match
-    return barcode
+def find_shortest_period(barcode: str):
+    for period in range(1, len(barcode)):
+        chars_at_pos = (set(barcode[i::period]) for i in range(period))
+        if all(len(c - {"?"}) <= 1 for c in chars_at_pos):
+            return period
+    return len(barcode)
 
 
 def part_1(input_file):
     barcodes = load_data(input_file)
-    return sum(len(find_shortest_instruction(b)) for b in barcodes)
+    return sum(find_shortest_period(b) for b in barcodes)
 
 
 # Part Two
 def part_2(input_file):
     barcode = "".join(load_data(input_file))
-    return len(find_shortest_instruction(barcode))
+    return find_shortest_period(barcode)
 
 
 if __name__ == "__main__":
