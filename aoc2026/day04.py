@@ -7,9 +7,7 @@ def load_data(input_file: str):
 
 
 # Part One
-
-
-def find_match(barcode, pattern):
+def fill_instruction(barcode, pattern):
     n = len(pattern)
     p = list(pattern)
     for i in range(len(barcode)):
@@ -17,29 +15,27 @@ def find_match(barcode, pattern):
             continue
         if p[i % n] == "?":
             p[i % n] = barcode[i]
-        if p[i % n] != barcode[i]:
+        elif p[i % n] != barcode[i]:
             return None
     return "".join(p)
 
 
-def find_min_instr(barcode):
+def find_shortest_instruction(barcode):
     for n in range(1, len(barcode)):
-        if match := find_match(barcode, barcode[:n]):
+        if match := fill_instruction(barcode, barcode[:n]):
             return match
     return barcode
 
 
 def part_1(input_file):
     barcodes = load_data(input_file)
-    return sum(len(find_min_instr(b)) for b in barcodes)
+    return sum(len(find_shortest_instruction(b)) for b in barcodes)
 
 
 # Part Two
-
-
 def part_2(input_file):
     barcode = "".join(load_data(input_file))
-    return len(find_min_instr(barcode))
+    return len(find_shortest_instruction(barcode))
 
 
 if __name__ == "__main__":
