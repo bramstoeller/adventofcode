@@ -24,7 +24,7 @@ import re
 from itertools import product
 
 BUTTON_TYPES = {
-    re.compile(r"\[(\d+)]"): lambda x, a: x * 10 + a,
+    re.compile(r"\[(\d+)]"): lambda x, a: int(str(x) + str(a)),
     re.compile(r"\[\*(\d+)]"): lambda x, a: x * a,
     re.compile(r"\[/(\d+)]"): lambda x, a: x // a,
     re.compile(r"\[(\d+)->(\d+)]"): lambda x, a, b: int(str(x).replace(str(a), str(b))),
@@ -42,6 +42,9 @@ def parse(data):
             if match:
                 actions.append((func, tuple(int(x) for x in match.groups())))
                 break
+    # Add noop button if none exists
+    if not any(fn(0, *args) == 0 for fn, args in actions):
+        actions.append((lambda x: x, ()))
     return actions
 
 
@@ -62,22 +65,18 @@ def each_btn(x, buttons):
     answers = set()
     for fn, args in buttons:
         y = fn(x, *args)
-        if len(str(y)) > 4:
-            continue
         answers.add(y)
     return answers
 
 
 def part_2(data):
     buttons = parse(data)
-    answers = set()
-    while True:
-        new_answers = set()
-        for x in answers or {0}:
-            new_answers.update(each_btn(x, buttons))
-        if new_answers == answers:
-            break
-        answers = new_answers
+    answers = {0}
+    seen = set()
+    while todo := answers - seen:
+        for x in todo:
+            answers.update(x for x in each_btn(x, buttons) if x <= 9999)
+        seen |= todo
     return sum(answers)
 
 
