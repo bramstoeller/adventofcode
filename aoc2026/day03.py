@@ -4,8 +4,7 @@
 
 def parse(data: str):
     lines = data.split("\n")
-    w, h = len(lines[0]), len(lines)
-    corners = [(x, y) for y in range(h) for x in range(w) if lines[y][x] == "#"]
+    corners = [complex(x, y) for y, line in enumerate(lines) for x, c in enumerate(line) if c == "#"]
     return corners
 
 
@@ -14,14 +13,12 @@ def part_1(data: str):
     corners = parse(data)
     n = 0
     lookup = set(corners)
-    for i, (x0, y0) in enumerate(corners):
-        for x1, y1 in corners[i + 1 :]:
-            if y1 > y0:
+    for i, p0 in enumerate(corners):
+        for p1 in corners[i + 1 :]:
+            d = p1 - p0
+            if d.imag != 0:
                 continue
-            d = x1 - x0
-            x2, y2 = x1, y1 + d
-            x3, y3 = x0, y0 + d
-            if (x2, y2) in lookup and (x3, y3) in lookup:
+            if p0 + d * 1j in lookup and p1 + d * 1j in lookup:
                 n += 1
     return n
 
@@ -29,17 +26,14 @@ def part_1(data: str):
 # Part Two
 def part_2(data: str):
     corners = parse(data)
-
     n = 0
-    lookup = {(x, y): i for i, (x, y) in enumerate(corners)}
-    for i, (x0, y0) in enumerate(corners):
-        for x1, y1 in corners[i + 1 :]:
-            if y1 <= y0:
+    lookup = set(corners)
+    for i, p0 in enumerate(corners):
+        for p1 in corners[i + 1 :]:
+            d = p1 - p0
+            if d.real <= 0:
                 continue
-            dx, dy = x1 - x0, y1 - y0
-            x2, y2 = x0 + dx + dy, y0 + dy - dx
-            x3, y3 = x0 + dy, y0 - dx
-            if lookup.get((x2, y2), 0) > i and lookup.get((x3, y3), 0) > i:
+            if p0 + d * 1j in lookup and p1 + d * 1j in lookup:
                 n += 1
     return n
 
