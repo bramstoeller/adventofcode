@@ -71,13 +71,11 @@ def each_btn(x, buttons):
 
 def part_2(data):
     buttons = parse(data)
-    answers = {0}
-    seen = set()
-    while todo := answers - seen:
-        for x in todo:
-            answers.update(x for x in each_btn(x, buttons) if x <= 9999)
+    seen, todo = set(), {0}
+    while todo:
         seen |= todo
-    return sum(answers)
+        todo = {y for x in todo for y in each_btn(x, buttons) if y <= 9999} - seen
+    return sum(seen)
 
 
 if __name__ == "__main__":
