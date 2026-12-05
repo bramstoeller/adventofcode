@@ -2,18 +2,18 @@
 # https://adventofcode.com/2026/day/0
 
 
-def parse(data: str):
+def parse(data):
     return data.split("\n")
 
 
 # Part One
-def part_1(data: str):
+def part_1(data):
     _lines = parse(data)
     return 0
 
 
 # Part Two
-def part_2(data: str):
+def part_2(data):
     _lines = parse(data)
     return 0
 
