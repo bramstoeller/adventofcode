@@ -54,7 +54,7 @@ def download_puzzle_input():
         exit(1)
 
 
-def run(fn: Callable, input_file: str, *args, expected: int | str | list | None = None, **kwargs):
+def run(fn: Callable, input_file: str, *args, expected: int | str | list | tuple | None = None, **kwargs):
     def arg(v):
         return f"{ARG}{dumps(v)}{RST}"
 
