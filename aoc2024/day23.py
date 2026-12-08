@@ -30,23 +30,25 @@ def part_1(input_file):
 
 
 # Part Two
-def cluster(nodes, connections, candidates):
+def largest_cluster(nodes, connections, candidates):
     if not candidates:
-        return {tuple(sorted(nodes))}
-    clusters = set()
+        return nodes
+    largest = {}
     for n in candidates:
-        clusters |= cluster(nodes | {n}, connections, {c for c in candidates & connections[n] if c > n})
-    return clusters
+        c = largest_cluster(nodes | {n}, connections, {c for c in candidates & connections[n] if c > n})
+        if len(c) > len(largest):
+            largest = c
+    return largest
 
 
 def part_2(input_file):
     connection_map = load_data(input_file)
-    clusters = cluster(set(), connection_map, set(connection_map))
-    return ",".join(sorted(max(clusters, key=lambda c: len(c))))
+    cluster = largest_cluster(set(), connection_map, set(connection_map))
+    return ",".join(sorted(cluster))
 
 
 if __name__ == "__main__":
     run(part_1, "data/day23-example.txt", expected=7)
-    run(part_1, "data/day23-data.txt")
+    run(part_1, "data/day23-data.txt", expected=1485)
     run(part_2, "data/day23-example.txt", expected="co,de,ka,ta")
-    run(part_2, "data/day23-data.txt")
+    run(part_2, "data/day23-data.txt", expected="cc,dz,ea,hj,if,it,kf,qo,sk,ug,ut,uv,wh")
