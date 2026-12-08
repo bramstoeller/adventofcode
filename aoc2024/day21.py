@@ -1,11 +1,12 @@
 # Advent of Code 2024, Day 21
 # https://adventofcode.com/2024/day/21
+from functools import cache
+from itertools import pairwise
+
 from utils import run
 
-from functools import lru_cache
-
-NUM_PAD = {c: x + y * 1j for y, row in enumerate(["789", "456", "123", " 0A"]) for x, c in enumerate(row) if c != " "}
-DIR_PAD = {c: x + y * 1j for y, row in enumerate([" ^A", "<v>"]) for x, c in enumerate(row) if c != " "}
+NUM_PAD = {c: (x, y) for y, row in enumerate(["789", "456", "123", " 0A"]) for x, c in enumerate(row)}
+DIR_PAD = {c: (x, y) for y, row in enumerate([" ^A", "<v>"]) for x, c in enumerate(row)}
 
 
 def load_data(input_file: str):
@@ -13,35 +14,31 @@ def load_data(input_file: str):
 
 
 # Part One
-@lru_cache
-def path_length(code, n, number_pad=True):
+@cache
+def path_length(code, depth, number_pad=True):
+    if depth == 0:
+        return len(code)
     pad = NUM_PAD if number_pad else DIR_PAD
-    positions = set(pad.values())
-    current = "A"
-    goals = [pad[c] for c in current + code]
-    moves = 0
-    for a, b in zip(goals[:-1], goals[1:]):
-        d = b - a
-        h = (">" if d.real > 0 else "<") * int(abs(d.real))
-        v = ("v" if d.imag > 0 else "^") * int(abs(d.imag))
-        h_first = (d.real < 0 and b.real + a.imag * 1j in positions) or a.real + b.imag * 1j not in positions
-        move = (h + v if h_first else v + h) + "A"
-        if n > 0:
-            moves += path_length(move, n - 1, number_pad=False)
-        else:
-            moves += len(move)
-    return moves
+    gap = pad[" "]
+    total = 0
+    for (ax, ay), (bx, by) in pairwise(pad[c] for c in "A" + code):
+        h = (">" if bx > ax else "<") * abs(bx - ax)
+        v = ("v" if by > ay else "^") * abs(by - ay)
+        h_first = (bx < ax and (bx, ay) != gap) or (ax, by) == gap
+        path = (h + v if h_first else v + h) + "A"
+        total += path_length(path, depth - 1, number_pad=False)
+    return total
 
 
 def part_1(input_file):
     data = load_data(input_file)
-    return sum(path_length(code, 2) * int(code[:-1]) for code in data)
+    return sum(path_length(code, 3) * int(code[:-1]) for code in data)
 
 
 # Part Two
 def part_2(input_file):
     data = load_data(input_file)
-    return sum(path_length(code, 25) * int(code[:-1]) for code in data)
+    return sum(path_length(code, 26) * int(code[:-1]) for code in data)
 
 
 if __name__ == "__main__":
