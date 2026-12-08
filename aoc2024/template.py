@@ -1,5 +1,6 @@
-# Advent of Code 2025, Day 0
-# https://adventofcode.com/2025/day/0
+# Advent of Code 2024, Day 0
+# https://adventofcode.com/2024/day/0
+from utils import run
 
 
 def load_data(input_file: str):
@@ -19,8 +20,6 @@ def part_2(input_file):
 
 
 if __name__ == "__main__":
-    from utils import run
-
     run(part_1, "data/day00-example.txt", expected=0)
     run(part_1, "data/day00-data.txt")
     run(part_2, "data/day00-example.txt", expected=0)
