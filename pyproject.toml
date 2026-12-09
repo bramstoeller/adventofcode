@@ -1,2 +1,5 @@
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.lint.per-file-ignores]
+"aoc2026/day09.py" = ["E741"]
