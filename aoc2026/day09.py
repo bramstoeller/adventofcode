@@ -1,5 +1,6 @@
 # Advent of Code 2026, Day 9
 # https://adventofcode.com/2026/day/09
+from copy import deepcopy
 from itertools import chain
 
 from utils import download_puzzle_input, run
@@ -39,7 +40,7 @@ class Node:
         if n_f == 4:  # obstruction
             return
         if n_t > 2 or n_f > 2:
-            raise RuntimeError(f"{self.p}: ({self.t},{self.r},{self.b},{self.l})")
+            raise RuntimeError(f"{self.p}: {self.sides}")
         if n_t == 2:
             self.t = bool(self.t)
             self.r = bool(self.r)
@@ -52,9 +53,13 @@ class Node:
             self.l = self.l is not False
 
     @property
+    def sides(self):
+        return self.t, self.r, self.b, self.l
+
+    @property
     def char(self):
         self.update()
-        if (self.t, self.r, self.b, self.l) == (False, False, False, False):
+        if self.sides == (False, False, False, False):
             return "#"
         if self.t and self.b:
             return "|"
@@ -77,6 +82,24 @@ class Node:
     @property
     def y(self):
         return int(self.p.imag)
+
+    @property
+    def rank(self):
+        sides = self.sides
+        n_n = sum(s is None for s in sides)
+        n_t = sum(s is True for s in sides)
+        n_f = sum(s is False for s in sides)
+        if n_f == 4:
+            return 0
+        if n_t == 2 or n_f == 2:
+            return 1
+        return n_n
+
+    def options(self):
+        for char in "|-F7LJ":
+            n = Node(self.x, self.y, char)
+            if all(s is None or s == o for s, o in zip(self.sides, n.sides)):
+                yield n
 
     def __repr__(self):
         return f"{self.p}: {self.char} ({self.t},{self.r},{self.b},{self.l})"
@@ -104,7 +127,6 @@ def set_borders(grid):
         n.b = False
     for r in grid:
         r[0].l = r[-1].r = False
-    return grid
 
 
 def connect_neighbors(grid):
@@ -123,26 +145,99 @@ def connect_neighbors(grid):
                 if n.l is not None and x > 0:
                     grid[y][x - 1].r = n.l
                 n.update()
-    return grid
 
 
 def part_1(data):
     grid = parse(data)
-    grid = set_borders(grid)
-    grid = connect_neighbors(grid)
+    set_borders(grid)
+    connect_neighbors(grid)
     return sum(price(n.p, n.char) for n in chain(*grid))
 
 
 # Part Two
-def find_routes(grid):
-    return grid
+def print_rank(rank, grid):
+    print()
+    w, h = len(grid[0]), len(grid)
+    for y in range(h):
+        for x in range(w):
+            print(str(rank.get((x, y), ".")), end="")
+        print()
+
+
+def cc4(rank):
+    open_set = set(p for p, r in rank.items() if r > 0)
+    groups = []
+    while open_set:
+        start = open_set.pop()
+        todo = {start}
+        group = {start: rank[start]}
+        while todo:
+            x, y = todo.pop()
+            for x1, y1 in ((x, y - 1), (x + 1, y), (x, y + 1), (x - 1, y)):
+                if (x1, y1) not in open_set:
+                    continue
+                open_set.remove((x1, y1))
+                group[(x1, y1)] = rank[(x1, y1)]
+                todo.add((x1, y1))
+        groups.append(group)
+    return groups
+
+
+def find_gaps(grid):
+    rank = {(x, y): n.rank for y, row in enumerate(grid) for x, n in enumerate(row)}
+    rank = {p: r for p, r in rank.items() if r > 1}
+    gaps = cc4(rank)
+    return gaps
+
+
+def n_loops(grid):
+    seen = set()
+    count = 0
+    for n in chain(*grid):
+        if n.char in "#." or (n.x, n.y) in seen:
+            continue
+        count += 1
+        todo = [(n.x, n.y)]
+        while todo:
+            x, y = todo.pop()
+            if (x, y) in seen:
+                continue
+            seen.add((x, y))
+            t, r, b, l = grid[y][x].sides
+            todo += [p for p, s in (((x, y - 1), t), ((x + 1, y), r), ((x, y + 1), b), ((x - 1, y), l)) if s]
+    return count
+
+
+def fill_gap(grid, gap, rest):
+    if not gap:
+        if rest:
+            return fill_gap(grid, rest[0], rest[1:])
+        return grid if n_loops(grid) == 1 else None
+    idx = gap.keys()
+    (x, y), _r = min(gap.items(), key=lambda x: x[1])
+    for n in grid[y][x].options():
+        grid1 = deepcopy(grid)
+        grid1[n.y][n.x] = n
+        try:
+            connect_neighbors(grid1)
+        except RuntimeError:
+            continue
+        gap1 = {(x, y): grid1[y][x].rank for x, y in idx}
+        if any(r == 0 for r in gap1.values()):
+            continue
+        else:
+            grid1 = fill_gap(grid1, {(x, y): r for (x, y), r in gap1.items() if r > 1}, rest)
+            if grid1:
+                return grid1
+    return None
 
 
 def part_2(data):
     grid = parse(data)
-    grid = set_borders(grid)
-    grid = connect_neighbors(grid)
-    print_grid(grid)
+    set_borders(grid)
+    connect_neighbors(grid)
+    gaps = find_gaps(grid)
+    grid = fill_gap(grid, {}, gaps)
     return sum(price(n.p, n.char) for n in chain(*grid))
 
 
