@@ -190,29 +190,10 @@ def find_gaps(grid):
     return gaps
 
 
-def n_loops(grid):
-    seen = set()
-    count = 0
-    for n in chain(*grid):
-        if n.char in "#." or (n.x, n.y) in seen:
-            continue
-        count += 1
-        todo = [(n.x, n.y)]
-        while todo:
-            x, y = todo.pop()
-            if (x, y) in seen:
-                continue
-            seen.add((x, y))
-            t, r, b, l = grid[y][x].sides
-            todo += [p for p, s in (((x, y - 1), t), ((x + 1, y), r), ((x, y + 1), b), ((x - 1, y), l)) if s]
-    return count
-
-
-def fill_gap(grid, gap, rest):
+def fill_gap(grid, gap):
     if not gap:
-        if rest:
-            return fill_gap(grid, rest[0], rest[1:])
-        return grid if n_loops(grid) == 1 else None
+        yield grid
+        return
     idx = gap.keys()
     (x, y), _r = min(gap.items(), key=lambda x: x[1])
     for n in grid[y][x].options():
@@ -226,10 +207,39 @@ def fill_gap(grid, gap, rest):
         if any(r == 0 for r in gap1.values()):
             continue
         else:
-            grid1 = fill_gap(grid1, {(x, y): r for (x, y), r in gap1.items() if r > 1}, rest)
-            if grid1:
-                return grid1
-    return None
+            yield from fill_gap(grid1, {(x, y): r for (x, y), r in gap1.items() if r > 1})
+
+
+def fill_options(grid, gap):
+    # Solve on a small copy around the gap; yield the sides of the gap's nodes
+    x0, y0 = min(x for x, _ in gap), min(y for _, y in gap)
+    x1, y1 = max(x for x, _ in gap), max(y for _, y in gap)
+    sub = deepcopy([row[x0 : x1 + 1] for row in grid[y0 : y1 + 1]])
+    for n in chain(*sub):
+        n.p -= complex(x0, y0)
+    for sub1 in fill_gap(sub, {(x - x0, y - y0): r for (x, y), r in gap.items()}):
+        yield {(x, y): sub1[y - y0][x - x0].sides for x, y in gap}
+
+
+def paste(grid, fill):
+    for (x, y), sides in fill.items():
+        n = grid[y][x]
+        n.t, n.r, n.b, n.l = sides
+
+
+def n_loops(grid):
+    seen = set()
+    count = 0
+    for n in chain(*grid):
+        todo = [(n.x, n.y)] if any(n.sides) else []
+        count += bool(todo) and (n.x, n.y) not in seen
+        while todo:
+            x, y = todo.pop()
+            if (x, y) not in seen:
+                seen.add((x, y))
+                t, r, b, l = grid[y][x].sides
+                todo += [p for p, s in (((x, y - 1), t), ((x + 1, y), r), ((x, y + 1), b), ((x - 1, y), l)) if s]
+    return count
 
 
 def part_2(data):
@@ -237,7 +247,14 @@ def part_2(data):
     set_borders(grid)
     connect_neighbors(grid)
     gaps = find_gaps(grid)
-    grid = fill_gap(grid, {}, gaps)
+    print_grid(grid)
+    fills = [list(fill_options(grid, gap)) for gap in gaps]
+    for options in fills:
+        paste(grid, options[0])
+    while n_loops(grid) > 1:
+        for options in fills:
+            paste(grid, min(options, key=lambda fill: paste(grid, fill) or n_loops(grid)))
+    print_grid(grid)
     return sum(price(n.p, n.char) for n in chain(*grid))
 
 
@@ -246,4 +263,4 @@ if __name__ == "__main__":
     run(part_1, "data/day09-example.txt", expected=[290521, 50104, 1853455])
     run(part_1, "data/day09-data.txt", expected=8058812105)
     run(part_2, "data/day09-example.txt", expected=[662985, 50104, 2663193])
-    run(part_2, "data/day09-data.txt")
+    run(part_2, "data/day09-data.txt", expected=8748481587)
