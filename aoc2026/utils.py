@@ -1,5 +1,6 @@
 import inspect
 import re
+import time
 from json import dumps
 from pathlib import Path
 from typing import Callable
@@ -9,6 +10,7 @@ ARG = "\033[0m"
 ANS = "\033[94m"
 OK = "\033[92m"
 ERR = "\033[91m"
+DIM = "\033[90m"
 RST = "\033[0m"
 
 BASE_DIR = Path(__file__).parent
@@ -81,8 +83,11 @@ def run(fn: Callable, input_file: str, *args, expected: int | str | list | tuple
         exit(1)
 
     failed = False
+    elapsed = 0.0
     for i, (example, exp) in enumerate(zip(examples, expected)):
+        start = time.perf_counter()
         answer = fn(example, *args, **kwargs)
+        elapsed += time.perf_counter() - start
         print(f"{CMD}{', ' if i else ' -> '}{RST}", end="")
 
         if exp is None:
@@ -93,7 +98,8 @@ def run(fn: Callable, input_file: str, *args, expected: int | str | list | tuple
             print(f"{ERR}{answer}{RST} != {OK}{exp}{RST}", end="")
             failed = True
 
-    print()
+    timing = f"{elapsed * 1000:.1f} ms" if elapsed < 1 else f"{elapsed:.2f} s"
+    print(f" {DIM}({timing}){RST}")
     if failed:
         exit(1)
     return answer
