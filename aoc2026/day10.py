@@ -16,7 +16,7 @@ def find(grid, needle):
     return {(x, y) for y, row in enumerate(grid) for x, c in enumerate(row) if c in needle}
 
 
-def manhattan_distance(node, goal):
+def max_manhattan_distance(node, goal):
     return max(abs(x2 - x1) + abs(y2 - y1) for (x1, y1), (x2, y2) in zip(node, goal))
 
 
@@ -29,31 +29,21 @@ def get_neighbors(node, walls):
 
 
 def find_path(walls, start, goal):
-    open_set = {start}
-    closed_set = set()
     g = {start: 0}
-    f = {start: manhattan_distance(start, goal)}
-    heap = [(f[start], start)]
-
-    while open_set:
-        _, current = heappop(heap)
-        if current not in open_set:
-            continue
+    heap = [(max_manhattan_distance(start, goal), 0, start)]
+    while heap:
+        _f, g_current, current = heappop(heap)
         if current == goal:
             return g[current]
-        open_set.remove(current)
-        closed_set.add(current)
+        if g_current > g[current]:
+            continue
         g_score = g[current] + 1
         for nb in get_neighbors(current, walls):
-            if nb in closed_set:
-                continue
-            if nb not in open_set:
-                open_set.add(nb)
-            elif g_score >= g[nb]:
+            if nb in g and g_score >= g[nb]:
                 continue
             g[nb] = g_score
-            f[nb] = g_score + manhattan_distance(nb, goal)
-            heappush(heap, (f[nb], nb))
+            f = g_score + max_manhattan_distance(nb, goal)
+            heappush(heap, (f, g_score, nb))
     return None
 
 
