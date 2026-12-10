@@ -1,5 +1,6 @@
 # Advent of Code 2026, Day 10
 # https://adventofcode.com/2026/day/10
+from collections import deque
 from heapq import heappop, heappush
 from itertools import product
 from math import prod
@@ -28,7 +29,7 @@ def get_neighbors(node, walls):
     return nbh
 
 
-def find_path(walls, start, goal):
+def find_path(walls, start, goal, dist_fn):
     g = {start: 0}
     heap = [(max_manhattan_distance(start, goal), 0, start)]
     while heap:
@@ -42,7 +43,7 @@ def find_path(walls, start, goal):
             if nb in g and g_score >= g[nb]:
                 continue
             g[nb] = g_score
-            f = g_score + max_manhattan_distance(nb, goal)
+            f = g_score + dist_fn(nb, goal)
             heappush(heap, (f, g_score, nb))
     return None
 
@@ -54,7 +55,7 @@ def solve(data):
     walls = find(grid, "#")
     paths = {}
     for s, g in product(starts, goals):
-        path_len = find_path(walls - {s}, (s,), (g,))
+        path_len = find_path(walls - {s}, (s,), (g,), max_manhattan_distance)
         if path_len is not None:
             assert s not in paths
             paths[s] = path_len
@@ -66,11 +67,27 @@ def part_1(data):
 
 
 # Part Two
+def all_distances(goal, walls):
+    g = {goal: 0}
+    queue = deque([goal])
+    while queue:
+        x, y = queue.popleft()
+        for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+            nb = (x + dx, y + dy)
+            if nb in walls or nb in g:
+                continue
+            g[nb] = g[(x, y)] + 1
+            queue.append(nb)
+    return g
+
+
 def solve2(data):
     grid = data.split("\n")
     starts = tuple(sorted(find(grid, "@")))
     goals = tuple(sorted(find(grid, "S")))
-    return find_path(find(grid, "#"), starts, goals)
+    walls = find(grid, "#")
+    distances = tuple(all_distances(goal, walls) for goal in goals)
+    return find_path(walls, starts, goals, lambda nb, _: max(d[n] for n, d in zip(nb, distances)))
 
 
 def part_2(data):
