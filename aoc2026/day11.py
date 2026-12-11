@@ -12,32 +12,17 @@ def solve_forward(instr, x):
     expr = instr.split("=")[-1].strip()
     expr, cond = expr.split(" if ") if " if " in expr else (expr, True)
     a, op, b = expr.split()
+    assert op in "+-" and "acc" in (a, b), instr
     if op == "+":
-        if a == "acc":
-            y = x + int(b)
-        elif b == "acc":
-            y = x + int(a)
-        else:
-            raise ValueError(f"[+] {instr}")
-    elif op == "-":
-        if a == "acc":
-            y = x - int(b)
-        elif b == "acc":
-            y = int(a) - x
-        else:
-            raise ValueError(f"[-] {instr}")
+        y = x + int(b if a == "acc" else a)
     else:
-        raise ValueError(f"[{op}] {instr}")
+        y = x - int(b) if a == "acc" else int(a) - x
     if cond is True:
         return y
     a, op, b = cond.split()
-    assert a == "acc"
-    if op == ">":
-        return y if x > int(b) else x
-    elif op == "<":
-        return y if x < int(b) else x
-    else:
-        raise ValueError(f"[{op}] {instr}")
+    assert a == "acc" and op in "<>", instr
+    cond = x > int(b) if op == ">" else x < int(b)
+    return y if cond else x
 
 
 def part_1(data, start):
@@ -46,49 +31,36 @@ def part_1(data, start):
     print(f"{start=}")
     for instr in instructions:
         y = solve_forward(instr, x)
-        # print(instr.replace("acc =", f"{y} =").replace("acc", f"{x}"))
         x = y
     return y
 
 
 # Part Two
-def solve(instr, y):
+def solve_backwards(instr, y):
     expr = instr.split("=")[-1].strip()
     expr, cond = expr.split(" if ") if " if " in expr else (expr, True)
     a, op, b = expr.split()
+    assert op in "+-" and "acc" in (a, b), instr
     if op == "+":
-        if a == "acc":
-            x = y - int(b)
-        elif b == "acc":
-            x = y - int(a)
-        else:
-            raise ValueError(f"[+] {instr}")
-    elif op == "-":
-        if a == "acc":
-            x = y + int(b)
-        elif b == "acc":
-            x = int(a) - y
-        else:
-            raise ValueError(f"[-] {instr}")
+        x = y - int(b if a == "acc" else a)
     else:
-        raise ValueError(f"[{op}] {instr}")
+        x = y + int(b) if a == "acc" else int(a) - y
     if cond is True:
         return {x}
     a, op, b = cond.split()
-    assert a == "acc"
+    assert a == "acc" and op in "<>", instr
+    b = int(b)
     options = set()
     if op == ">":
-        if x > int(b):
+        if x > b:
             options.add(x)
-        if y <= int(b):
-            options.add(y)
-    elif op == "<":
-        if x < int(b):
-            options.add(x)
-        if y >= int(b):
+        if y <= b:
             options.add(y)
     else:
-        raise ValueError(f"[{op}] {instr}")
+        if x < b:
+            options.add(x)
+        if y >= b:
+            options.add(y)
     return options
 
 
@@ -102,7 +74,7 @@ def part_2(data, result):
         options = set()
         try:
             for y in open_set:
-                for x in solve(instr, y):
+                for x in solve_backwards(instr, y):
                     # print(instr.replace("acc =", f"{y} =").replace("acc", f"{x}"))
                     options.add(x)
         except ValueError:
