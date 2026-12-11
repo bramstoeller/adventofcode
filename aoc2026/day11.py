@@ -80,6 +80,6 @@ def part_2(data, result):
 if __name__ == "__main__":
     download_puzzle_input()
     run(part_1, "data/day11-example.txt", start=2026, expected=3545)
-    run(part_1, "data/day11-data.txt", start=2026)
+    run(part_1, "data/day11-data.txt", start=2026, expected=3475220307)
     run(part_2, "data/day11-example.txt", result=2026, expected=40)
-    run(part_2, "data/day11-data.txt", result=2026)
+    run(part_2, "data/day11-data.txt", result=2026, expected=144448761156520)
