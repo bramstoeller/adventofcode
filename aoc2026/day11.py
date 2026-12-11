@@ -96,28 +96,19 @@ def part_2(data, result):
     instructions = list(reversed(parse(data)))
     print()
     print(f"{result=}")
-    open_set = {(0, result)}
-    closed_set = set()
-    options = set()
-    max_i = 0
-    while open_set:
-        i, y = open_set.pop()
-        closed_set.add((i, y))
-        instr = instructions[i]
+    options = {result}
+    for i, instr in enumerate(instructions):
+        open_set = options
+        options = set()
         try:
-            for x in solve(instr, y):
-                # print(instr.replace("acc =", f"{y} =").replace("acc", f"{x}"))
-                if i + 1 < len(instructions):
-                    if (i + 1, x) not in closed_set:
-                        open_set.add((i + 1, x))
-                else:
+            for y in open_set:
+                for x in solve(instr, y):
+                    # print(instr.replace("acc =", f"{y} =").replace("acc", f"{x}"))
                     options.add(x)
-                if i > max_i:
-                    max_i = i
-                    print(f"{i}/{len(instructions)}")
         except ValueError:
             print(instr)
             raise
+        print(f"{i + 1}/{len(instructions)}: {len(options)}")
     return len(options)
 
 
